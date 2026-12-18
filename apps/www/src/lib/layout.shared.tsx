@@ -1,6 +1,5 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 import { appName, gitConfig } from './shared';
-import { ThemeSelector } from '@/components/ThemeSelector';
 import { Logo } from '@/components/Logo';
 
 export function baseOptions(): BaseLayoutProps {
@@ -13,6 +12,16 @@ export function baseOptions(): BaseLayoutProps {
         </div>
       ),
     },
+    links: [
+      {
+        text: 'Docs',
+        url: '/docs',
+      },
+      {
+        text: 'Dashboard',
+        url: '/dashboard',
+      },
+    ],
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
   };
 }

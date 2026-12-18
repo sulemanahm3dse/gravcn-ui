@@ -25,28 +25,32 @@ const THEMES = [
 ];
 
 export function ThemeSelector() {
-  const [activeTheme, setActiveTheme] = React.useState("Neutral");
+  const activeThemeClass = React.useSyncExternalStore(
+    (onStoreChange) => {
+      window.addEventListener("storage", onStoreChange);
+      window.addEventListener("ui-library-theme-change", onStoreChange);
+      return () => {
+        window.removeEventListener("storage", onStoreChange);
+        window.removeEventListener("ui-library-theme-change", onStoreChange);
+      };
+    },
+    () => localStorage.getItem("ui-library-theme") || "theme-neutral",
+    () => "theme-neutral"
+  );
+
+  const activeTheme = (THEMES.find((t) => t.class === activeThemeClass) || THEMES[0]).name;
 
   React.useEffect(() => {
-    const saved = localStorage.getItem("ui-library-theme") || "theme-neutral";
-    const found = THEMES.find((t) => t.class === saved) || THEMES[0];
-    setActiveTheme(found.name);
-    
     const root = document.documentElement;
     THEMES.forEach((t) => root.classList.remove(t.class));
-    if (found.class !== "theme-neutral") {
-      root.classList.add(found.class);
+    if (activeThemeClass !== "theme-neutral") {
+      root.classList.add(activeThemeClass);
     }
-  }, []);
+  }, [activeThemeClass]);
 
   const selectTheme = (theme: typeof THEMES[0]) => {
-    setActiveTheme(theme.name);
     localStorage.setItem("ui-library-theme", theme.class);
-    const root = document.documentElement;
-    THEMES.forEach((t) => root.classList.remove(t.class));
-    if (theme.class !== "theme-neutral") {
-      root.classList.add(theme.class);
-    }
+    window.dispatchEvent(new Event("ui-library-theme-change"));
   };
 
   return (

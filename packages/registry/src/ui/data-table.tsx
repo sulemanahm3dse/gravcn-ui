@@ -75,15 +75,20 @@ export function DataTable<TData, TValue>({
     },
   });
 
+  const searchColumn = React.useMemo(
+    () => (searchKey ? table.getAllColumns().find((column) => column.id === searchKey) : undefined),
+    [table, searchKey]
+  );
+
   return (
     <div className="space-y-4 w-full">
       <div className="flex items-center justify-between gap-4">
-        {searchKey && (
+        {searchColumn && (
           <Input
             placeholder={searchPlaceholder}
-            value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
+            value={(searchColumn.getFilterValue() as string) ?? ""}
             onChange={(event) =>
-              table.getColumn(searchKey)?.setFilterValue(event.target.value)
+              searchColumn.setFilterValue(event.target.value)
             }
             className="max-w-sm h-9 bg-background/50 border-muted-foreground/20 focus-visible:ring-primary"
           />
@@ -179,7 +184,7 @@ export function DataTable<TData, TValue>({
               onChange={(e) => {
                 table.setPageSize(Number(e.target.value));
               }}
-              className="h-8 w-[70px] rounded-md border border-muted-foreground/20 bg-background px-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="h-8 w-[70px] rounded-md border border-border bg-background text-foreground px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [color-scheme:light] dark:[color-scheme:dark]"
             >
               {[10, 20, 30, 40, 50].map((pageSize) => (
                 <option key={pageSize} value={pageSize}>

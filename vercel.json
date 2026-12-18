@@ -1,12 +1,7 @@
 {
-  "buildCommand": "pnpm --filter registry build && pnpm --filter cli build && pnpm --filter www build",
+  "buildCommand": "yarn build",
   "outputDirectory": "apps/www/.next",
-  "installCommand": "pnpm install",
+  "installCommand": "yarn install",
   "framework": "nextjs",
-  "devCommand": "pnpm --filter www dev",
-  "build": {
-    "env": {
-      "ENABLE_EXPERIMENTAL_COREPACK": "1"
-    }
-  }
+  "devCommand": "yarn dev"
 }

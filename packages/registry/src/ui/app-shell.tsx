@@ -34,6 +34,12 @@ interface AppShellProps {
     avatarUrl?: string;
   };
   onNavItemClick?: (item: NavItem) => void;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
+  searchPlaceholder?: string;
+  headerActions?: React.ReactNode;
+  notificationCount?: number;
+  className?: string;
 }
 
 export function AppShell({
@@ -42,6 +48,12 @@ export function AppShell({
   brand,
   user,
   onNavItemClick,
+  searchValue,
+  onSearchChange,
+  searchPlaceholder = "Search...",
+  headerActions,
+  notificationCount = 1,
+  className,
 }: AppShellProps) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
   const [isMobileOpen, setIsMobileOpen] = React.useState(false);
@@ -50,11 +62,11 @@ export function AppShell({
   const toggleMobile = () => setIsMobileOpen(!isMobileOpen);
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground font-sans">
+    <div className={cn("flex min-h-screen bg-background text-foreground font-sans", className)}>
       {/* 1. Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden md:flex flex-col border-r border-border bg-card/50 backdrop-blur-md transition-all duration-300 ease-in-out relative z-20",
+          "hidden md:flex flex-col border-r border-border bg-card/50 backdrop-blur-md transition-all duration-300 ease-in-out sticky top-0 h-screen max-h-full shrink-0 z-20",
           isSidebarCollapsed ? "w-16" : "w-64"
         )}
       >
@@ -166,30 +178,35 @@ export function AppShell({
       {/* 3. Main Workspace Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Sticky Topbar Header */}
-        <header className="sticky top-0 z-10 flex h-16 w-full items-center justify-between border-b border-border/80 bg-background/60 backdrop-blur-md px-4 md:px-6">
-          <div className="flex items-center gap-4">
+        <header className="sticky top-0 z-10 flex h-16 w-full items-center justify-between gap-3 border-b border-border/80 bg-background/80 backdrop-blur-md px-4 md:px-6 shrink-0">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="md:hidden shrink-0"
               onClick={toggleMobile}
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <div className="hidden sm:flex items-center relative max-w-xs w-60">
+            <div className="hidden sm:flex items-center relative flex-1 min-w-0 max-w-xs">
               <Search className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
               <input
                 type="text"
-                placeholder="Search..."
+                placeholder={searchPlaceholder}
+                {...(searchValue !== undefined ? { value: searchValue } : {})}
+                onChange={(e) => onSearchChange?.(e.target.value)}
                 className="h-9 w-full rounded-xl border border-border/60 bg-muted/30 pl-9 pr-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-transparent transition-all"
               />
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="relative hover:bg-muted/50 rounded-xl">
+          <div className="flex items-center gap-2 shrink-0">
+            {headerActions}
+            <Button variant="ghost" size="icon" className="relative hover:bg-muted/50 rounded-xl" aria-label="Notifications">
               <Bell className="h-5 w-5 text-muted-foreground" />
-              <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary" />
+              {notificationCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary" />
+              )}
             </Button>
 
             {user && (

@@ -3,9 +3,10 @@ node_modules
 .pnp
 .pnp.js
 
-# package manager locks (ignoring pnpm/yarn if you use npm, but you can keep them if you want to enforce npm)
+# package manager locks
 pnpm-lock.yaml
-yarn.lock
+bun.lock
+bun.lockb
 
 # next.js
 .next/

@@ -1,16 +1,22 @@
 {
   "name": "ui-library-monorepo",
   "private": true,
-  "packageManager": "pnpm@11.9.0",
+  "packageManager": "yarn@1.22.22",
   "engines": {
     "node": "24.x"
   },
   "scripts": {
-    "dev": "pnpm --filter www dev",
-    "build": "pnpm --filter registry build && pnpm --filter cli build && pnpm --filter www build"
+    "dev": "yarn workspace www dev",
+    "build": "yarn workspace gravcn-ui-registry build && yarn workspace @gravcn/ui build && yarn workspace www build",
+    "lint": "yarn workspace www lint",
+    "types:check": "yarn workspace www types:check"
   },
   "devDependencies": {
     "typescript": "^5.4.5",
     "next": "16.2.9"
-  }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

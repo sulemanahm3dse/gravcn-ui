@@ -105,9 +105,142 @@ mcpCommand
   .command("start", { isDefault: true })
   .description("Start the MCP server (internal use by IDEs)")
   .action(async () => {
-    // In the future, we will bundle the MCP server directly into this CLI.
-    // For now, if someone runs `npx @gravcn/ui mcp`, we tell them it's coming.
-    console.error("The GravCN MCP Server logic is currently running locally via packages/mcp-server.");
-    console.error("In the next release, it will be bundled natively into this CLI!");
-    process.exit(1);
+    // Import the SDK dynamically to avoid loading it on every CLI command
+    const { Server } = await import("@modelcontextprotocol/sdk/server/index.js");
+    const { StdioServerTransport } = await import("@modelcontextprotocol/sdk/server/stdio.js");
+    const { CallToolRequestSchema, ListToolsRequestSchema } = await import("@modelcontextprotocol/sdk/types.js");
+
+    const REGISTRY_URL = process.env.REGISTRY_URL || "http://localhost:3000/registry";
+
+    const server = new Server(
+      {
+        name: "gravcn-mcp-server",
+        version: "1.0.0",
+      },
+      {
+        capabilities: {
+          tools: {},
+        },
+      }
+    );
+
+    server.setRequestHandler(ListToolsRequestSchema, async () => {
+      return {
+        tools: [
+          {
+            name: "list_components",
+            description: "List all available UI components in the GravCN registry",
+            inputSchema: {
+              type: "object",
+              properties: {},
+            },
+          },
+          {
+            name: "get_component_code",
+            description: "Fetch the source code for a specific GravCN component",
+            inputSchema: {
+              type: "object",
+              properties: {
+                componentName: {
+                  type: "string",
+                  description: "The name of the component (e.g., 'button', 'multi-select')",
+                },
+              },
+              required: ["componentName"],
+            },
+          },
+          {
+            name: "get_installation_command",
+            description: "Get the CLI command required to install a specific component",
+            inputSchema: {
+              type: "object",
+              properties: {
+                componentName: {
+                  type: "string",
+                  description: "The name of the component",
+                },
+              },
+              required: ["componentName"],
+            },
+          },
+        ],
+      };
+    });
+
+    server.setRequestHandler(CallToolRequestSchema, async (request) => {
+      const { name, arguments: args } = request.params;
+
+      if (name === "list_components") {
+        try {
+          const res = await fetch(`${REGISTRY_URL}/index.json`);
+          if (!res.ok) throw new Error("Failed to fetch registry index");
+          const data = await res.json();
+          
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(data, null, 2),
+              },
+            ],
+          };
+        } catch (error: any) {
+          return {
+            isError: true,
+            content: [
+              {
+                type: "text",
+                text: `Failed to list components from ${REGISTRY_URL}: ${error.message}`,
+              },
+            ],
+          };
+        }
+      }
+
+      if (name === "get_component_code") {
+        const { componentName } = args as { componentName: string };
+        try {
+          const res = await fetch(`${REGISTRY_URL}/${componentName}.json`);
+          if (!res.ok) throw new Error(`Component '${componentName}' not found`);
+          const data = await res.json();
+          
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(data.files, null, 2), // Return the files payload containing the source code
+              },
+            ],
+          };
+        } catch (error: any) {
+          return {
+            isError: true,
+            content: [
+              {
+                type: "text",
+                text: `Failed to fetch component code: ${error.message}`,
+              },
+            ],
+          };
+        }
+      }
+
+      if (name === "get_installation_command") {
+        const { componentName } = args as { componentName: string };
+        return {
+          content: [
+            {
+              type: "text",
+              text: `npx @gravcn/ui@latest add ${componentName}`,
+            },
+          ],
+        };
+      }
+
+      throw new Error(`Tool not found: ${name}`);
+    });
+
+    const transport = new StdioServerTransport();
+    await server.connect(transport);
+    console.error("GravCN MCP Server is running over stdio");
   });

@@ -6,37 +6,117 @@
 
 @custom-variant dark (&:is(.dark *));
 
+:root {
+  --background: var(--color-fd-background);
+  --foreground: var(--color-fd-foreground);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: var(--color-fd-card-foreground);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: var(--color-fd-popover-foreground);
+  --primary: hsl(243, 75%, 59%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(240, 5%, 94%);
+  --secondary-foreground: hsl(240, 6%, 10%);
+  --muted: hsl(240, 5%, 93%);
+  --muted-foreground: hsl(240, 4%, 44%);
+  --accent: hsl(240, 5%, 92%);
+  --accent-foreground: hsl(240, 6%, 10%);
+  --destructive: hsl(0, 72%, 51%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 6%, 84%);
+  --input: hsl(240, 6%, 80%);
+  --ring: hsl(243, 75%, 59%);
+  --chart-1: hsl(243, 75%, 59%);
+  --chart-2: hsl(173, 70%, 40%);
+  --chart-3: hsl(38, 92%, 50%);
+  --chart-4: hsl(280, 65%, 60%);
+  --chart-5: hsl(340, 75%, 55%);
+}
+
+.dark {
+  --background: var(--color-fd-background);
+  --foreground: var(--color-fd-foreground);
+  --card: hsl(240, 6%, 10%);
+  --card-foreground: var(--color-fd-card-foreground);
+  --popover: hsl(240, 6%, 11%);
+  --popover-foreground: var(--color-fd-popover-foreground);
+  --primary: hsl(243, 82%, 68%);
+  --primary-foreground: hsl(240, 10%, 6%);
+  --secondary: hsl(240, 5%, 16%);
+  --secondary-foreground: hsl(0, 0%, 96%);
+  --muted: hsl(240, 5%, 15%);
+  --muted-foreground: hsl(240, 5%, 65%);
+  --accent: hsl(240, 5%, 18%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 72%, 58%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 5%, 22%);
+  --input: hsl(240, 5%, 26%);
+  --ring: hsl(243, 82%, 68%);
+  --chart-1: hsl(243, 85%, 70%);
+  --chart-2: hsl(173, 75%, 52%);
+  --chart-3: hsl(43, 96%, 60%);
+  --chart-4: hsl(280, 75%, 70%);
+  --chart-5: hsl(340, 82%, 65%);
+}
+
 @theme {
-  --color-background: var(--color-fd-background);
-  --color-foreground: var(--color-fd-foreground);
-  --color-card: var(--color-fd-card);
-  --color-card-foreground: var(--color-fd-card-foreground);
-  --color-popover: var(--color-fd-popover);
-  --color-popover-foreground: var(--color-fd-popover-foreground);
-  --color-primary: var(--color-fd-primary);
-  --color-primary-foreground: var(--color-fd-primary-foreground);
-  --color-secondary: var(--color-fd-secondary);
-  --color-secondary-foreground: var(--color-fd-secondary-foreground);
-  --color-muted: var(--color-fd-muted);
-  --color-muted-foreground: var(--color-fd-muted-foreground);
-  --color-accent: var(--color-fd-accent);
-  --color-accent-foreground: var(--color-fd-accent-foreground);
-  --color-destructive: var(--color-fd-error, hsl(0, 84.2%, 60.2%));
-  --color-destructive-foreground: hsl(0, 0%, 98%);
-  --color-border: var(--color-fd-border);
-  --color-input: var(--color-fd-border);
-  --color-ring: var(--color-fd-ring);
-  
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
   --radius-lg: 0.5rem;
   --radius-md: calc(0.5rem - 2px);
   --radius-sm: calc(0.5rem - 4px);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
- 
+
   body {
     @apply bg-background text-foreground;
   }
@@ -50,4 +130,3 @@ html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
 }
-

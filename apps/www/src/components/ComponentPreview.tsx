@@ -42,6 +42,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -70,6 +71,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -91,7 +93,23 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertCircle, Terminal, User, Settings, LayoutDashboard, FileText, Menu, Sparkles } from "lucide-react";
+import {
+  AlertCircle,
+  Bold,
+  Check,
+  Copy,
+  FileText,
+  Info,
+  Italic,
+  LayoutDashboard,
+  Mail,
+  Send,
+  Settings,
+  Share2,
+  Sparkles,
+  Terminal,
+  User,
+} from "lucide-react";
 
 interface ComponentPreviewProps {
   name: string;
@@ -109,6 +127,20 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
     { label: "Svelte", value: "svelte" },
   ];
 
+  // AppShell Preview State
+  const [shellTab, setShellTab] = React.useState("Dashboard");
+
+  // Interactive Primitive States
+  const [textareaValue, setTextareaValue] = React.useState("");
+  const [textareaSent, setTextareaSent] = React.useState(false);
+  const [emailInput, setEmailInput] = React.useState("alex@gravcn.ui");
+  const [termsChecked, setTermsChecked] = React.useState(true);
+  const [updatesChecked, setUpdatesChecked] = React.useState(false);
+  const [airplaneMode, setAirplaneMode] = React.useState(false);
+  const [notificationsEnabled, setNotificationsEnabled] = React.useState(true);
+  const [projectName, setProjectName] = React.useState("gravcn-dashboard");
+  const [deployed, setDeployed] = React.useState(false);
+
   // DataTable Config
   interface Payment {
     id: string;
@@ -119,13 +151,24 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
   const paymentColumns = [
     { accessorKey: "id", header: "ID" },
     { accessorKey: "email", header: "Email" },
-    { accessorKey: "status", header: "Status" },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }: { row: { getValue: (key: string) => unknown } }) => {
+        const status = String(row.getValue("status"));
+        return (
+          <Badge variant={status === "failed" ? "destructive" : status === "success" ? "default" : "secondary"}>
+            {status}
+          </Badge>
+        );
+      },
+    },
     {
       accessorKey: "amount",
       header: "Amount",
-      cell: ({ row }: any) => {
-        const amount = parseFloat(row.getValue("amount"));
-        return <div className="font-medium">${amount.toFixed(2)}</div>;
+      cell: ({ row }: { row: { getValue: (key: string) => unknown } }) => {
+        const amount = parseFloat(String(row.getValue("amount")));
+        return <div className="font-medium tabular-nums">${amount.toFixed(2)}</div>;
       },
     },
   ];
@@ -141,65 +184,77 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
     switch (name) {
       case "multi-select":
         return (
-          <div className="w-full max-w-md mx-auto p-4">
+          <div className="w-full max-w-md mx-auto space-y-3">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
+              Frameworks
+            </label>
             <MultiSelect
               options={frameworkOptions}
               value={selectedFrameworks}
               onChange={setSelectedFrameworks}
               placeholder="Select frameworks..."
             />
-            <div className="mt-4 text-xs text-muted-foreground text-center">
-              Selected value: {JSON.stringify(selectedFrameworks)}
+            <div className="text-xs text-muted-foreground">
+              Selected ({selectedFrameworks.length}): {selectedFrameworks.join(", ") || "None"}
             </div>
           </div>
         );
 
       case "data-table":
         return (
-          <div className="w-full max-w-3xl mx-auto p-2">
-            <DataTable columns={paymentColumns} data={paymentData} searchKey="email" />
+          <div className="w-full max-w-3xl mx-auto">
+            <DataTable columns={paymentColumns} data={paymentData} searchKey="email" searchPlaceholder="Filter emails..." />
           </div>
         );
 
       case "app-shell":
         return (
-          <div className="w-full max-w-3xl mx-auto border border-border rounded-xl overflow-hidden shadow-lg h-[400px]">
+          <div className="w-full max-w-4xl mx-auto border border-border rounded-xl overflow-hidden shadow-lg h-[420px] bg-background">
             <AppShell
+              className="h-full min-h-0"
               brand={{
                 name: "SaaSPro",
-                logo: <LayoutDashboard className="h-5 w-5 text-primary" />
+                logo: <LayoutDashboard className="h-5 w-5 text-primary" />,
               }}
               navItems={[
-                { title: "Dashboard", href: "#", icon: LayoutDashboard, active: true },
-                { title: "Documents", href: "#", icon: FileText },
-                { title: "Settings", href: "#", icon: Settings },
+                { title: "Dashboard", href: "#dashboard", icon: LayoutDashboard, active: shellTab === "Dashboard" },
+                { title: "Documents", href: "#documents", icon: FileText, active: shellTab === "Documents" },
+                { title: "Settings", href: "#settings", icon: Settings, active: shellTab === "Settings" },
               ]}
+              onNavItemClick={(item) => setShellTab(item.title)}
               user={{
                 name: "John Doe",
                 email: "john@example.com",
-                avatarUrl: "https://github.com/shadcn.png"
+                avatarUrl: "https://github.com/shadcn.png",
               }}
             >
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-2xl font-bold tracking-tight">Welcome back!</h2>
-                  <p className="text-muted-foreground">Here is the preview layout inside the App Shell.</p>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-xl font-bold tracking-tight">{shellTab}</h2>
+                    <p className="text-xs text-muted-foreground">
+                      Interactive AppShell layout preview.
+                    </p>
+                  </div>
+                  <Badge variant="secondary">Live</Badge>
                 </div>
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                      <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5">
+                      <CardTitle className="text-xs font-medium text-muted-foreground">Total Revenue</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="text-2xl font-bold">$45,231.89</div>
+                      <div className="text-xl font-bold">$45,231.89</div>
+                      <p className="text-[11px] text-green-500 mt-0.5">+20.1% from last month</p>
                     </CardContent>
                   </Card>
                   <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                      <CardTitle className="text-sm font-medium">Subscriptions</CardTitle>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5">
+                      <CardTitle className="text-xs font-medium text-muted-foreground">Subscriptions</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="text-2xl font-bold">+2350</div>
+                      <div className="text-xl font-bold">+2,350</div>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">+180 active this week</p>
                     </CardContent>
                   </Card>
                 </div>
@@ -210,50 +265,72 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
 
       case "button":
         return (
-          <div className="flex flex-wrap gap-4 items-center justify-center">
+          <div className="flex flex-wrap gap-3 items-center justify-center max-w-lg mx-auto">
             <Button variant="default">Primary</Button>
             <Button variant="secondary">Secondary</Button>
             <Button variant="outline">Outline</Button>
             <Button variant="destructive">Destructive</Button>
             <Button variant="ghost">Ghost</Button>
             <Button variant="link">Link</Button>
+            <Button size="sm" className="gap-1.5">
+              <Send className="h-3.5 w-3.5" />
+              With Icon
+            </Button>
           </div>
         );
 
       case "badge":
         return (
-          <div className="flex flex-wrap gap-4 items-center justify-center">
+          <div className="flex flex-wrap gap-3 items-center justify-center">
             <Badge>Default</Badge>
             <Badge variant="secondary">Secondary</Badge>
             <Badge variant="outline">Outline</Badge>
             <Badge variant="destructive">Destructive</Badge>
+            <Badge variant="outline" className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
+              Active
+            </Badge>
           </div>
         );
 
       case "avatar":
         return (
-          <div className="flex justify-center">
-            <Avatar className="h-12 w-12">
-              <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-              <AvatarFallback>CN</AvatarFallback>
-            </Avatar>
+          <div className="flex items-center justify-center gap-6">
+            <div className="relative">
+              <Avatar className="h-12 w-12 border border-border">
+                <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+                <AvatarFallback>CN</AvatarFallback>
+              </Avatar>
+              <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 ring-2 ring-background" />
+            </div>
+            <div className="flex -space-x-2.5">
+              <Avatar className="h-10 w-10 border-2 border-background">
+                <AvatarImage src="https://github.com/shadcn.png" alt="User 1" />
+                <AvatarFallback>CN</AvatarFallback>
+              </Avatar>
+              <Avatar className="h-10 w-10 border-2 border-background">
+                <AvatarFallback className="bg-primary/15 text-primary text-xs font-semibold">JD</AvatarFallback>
+              </Avatar>
+              <Avatar className="h-10 w-10 border-2 border-background">
+                <AvatarFallback className="bg-secondary text-secondary-foreground text-xs font-semibold">MK</AvatarFallback>
+              </Avatar>
+            </div>
           </div>
         );
 
       case "accordion":
         return (
-          <div className="w-full max-w-md mx-auto">
-            <Accordion type="single" collapsible>
+          <div className="w-full max-w-md mx-auto rounded-xl border border-border bg-card px-5 py-1 shadow-sm">
+            <Accordion type="single" collapsible defaultValue="item-1">
               <AccordionItem value="item-1">
                 <AccordionTrigger>Is it customizable?</AccordionTrigger>
-                <AccordionContent>
+                <AccordionContent className="text-muted-foreground">
                   Yes! All components are directly imported as source files into your project.
                 </AccordionContent>
               </AccordionItem>
-              <AccordionItem value="item-2">
+              <AccordionItem value="item-2" className="border-b-0">
                 <AccordionTrigger>Is it accessible?</AccordionTrigger>
-                <AccordionContent>
-                  Absolutely. Everything is built on accessible Radix primitives.
+                <AccordionContent className="text-muted-foreground">
+                  Absolutely. Everything is built on accessible Radix UI primitives.
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
@@ -262,12 +339,19 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
 
       case "alert":
         return (
-          <div className="w-full max-w-md mx-auto">
+          <div className="w-full max-w-md mx-auto space-y-3">
             <Alert>
               <Terminal className="h-4 w-4" />
               <AlertTitle>Heads up!</AlertTitle>
               <AlertDescription>
                 You can add components to your project using the CLI.
+              </AlertDescription>
+            </Alert>
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Session expired</AlertTitle>
+              <AlertDescription>
+                Please sign in again to continue managing your registry.
               </AlertDescription>
             </Alert>
           </div>
@@ -278,7 +362,7 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
           <div className="flex justify-center">
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="outline">Delete Account</Button>
+                <Button variant="destructive">Delete Account</Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
@@ -298,17 +382,37 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
 
       case "card":
         return (
-          <Card className="w-[380px] mx-auto">
+          <Card className="w-full max-w-sm mx-auto">
             <CardHeader>
-              <CardTitle>Create Project</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg">Create Project</CardTitle>
+                <Badge variant="secondary">Next.js</Badge>
+              </div>
               <CardDescription>Deploy your web app in a single step.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">Select a cloud provider to automatically configure environments.</p>
+            <CardContent className="space-y-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground">Project Name</label>
+                <Input
+                  value={projectName}
+                  onChange={(e) => {
+                    setProjectName(e.target.value);
+                    setDeployed(false);
+                  }}
+                />
+              </div>
+              {deployed && (
+                <p className="text-xs font-medium text-green-600 dark:text-green-400 flex items-center gap-1">
+                  <Check className="h-3.5 w-3.5" />
+                  Deployment queued for {projectName || "project"}.
+                </p>
+              )}
             </CardContent>
             <CardFooter className="flex justify-between">
-              <Button variant="outline">Cancel</Button>
-              <Button>Deploy</Button>
+              <Button variant="outline" onClick={() => setDeployed(false)}>
+                Reset
+              </Button>
+              <Button onClick={() => setDeployed(true)}>Deploy</Button>
             </CardFooter>
           </Card>
         );
@@ -318,18 +422,28 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
           <div className="flex justify-center">
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="outline">View Profile</Button>
+                <Button variant="outline">Edit Profile</Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
                   <DialogTitle>Edit profile</DialogTitle>
                   <DialogDescription>
-                    Make changes to your profile here. Click save when you're done.
+                    Make changes to your profile here. Click save when you&apos;re done.
                   </DialogDescription>
                 </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <p className="text-sm">Profile fields and options would render here.</p>
+                <div className="grid gap-3 py-2">
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-muted-foreground">Display Name</label>
+                    <Input defaultValue="John Doe" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-muted-foreground">Username</label>
+                    <Input defaultValue="@johndoe" />
+                  </div>
                 </div>
+                <DialogFooter>
+                  <Button type="button">Save changes</Button>
+                </DialogFooter>
               </DialogContent>
             </Dialog>
           </div>
@@ -340,15 +454,19 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
           <div className="flex justify-center">
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline">Open Settings</Button>
+                <Button variant="outline">Dimensions</Button>
               </PopoverTrigger>
               <PopoverContent className="w-80">
-                <div className="grid gap-4">
-                  <div className="space-y-2">
-                    <h4 className="font-medium leading-none">Notifications</h4>
+                <div className="grid gap-3">
+                  <div className="space-y-1">
+                    <h4 className="font-semibold text-sm leading-none">Dimensions</h4>
                     <p className="text-xs text-muted-foreground">
-                      Configure email digests and push alerts.
+                      Set the dimensions for the preview layer.
                     </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input defaultValue="100%" className="h-8 text-xs" />
+                    <Input defaultValue="320px" className="h-8 text-xs" />
                   </div>
                 </div>
               </PopoverContent>
@@ -358,25 +476,44 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
 
       case "table":
         return (
-          <div className="w-full max-w-md mx-auto border border-border rounded-lg overflow-hidden">
+          <div className="w-full max-w-lg mx-auto border border-border bg-card rounded-xl overflow-hidden shadow-sm">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-muted/40">
                 <TableRow>
                   <TableHead className="w-[100px]">Invoice</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Method</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 <TableRow>
-                  <TableCell className="font-medium">INV-01</TableCell>
-                  <TableCell>Paid</TableCell>
-                  <TableCell className="text-right">$250.00</TableCell>
+                  <TableCell className="font-mono text-xs font-medium">INV-01</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
+                      Paid
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground text-xs">Credit Card</TableCell>
+                  <TableCell className="text-right font-medium tabular-nums">$250.00</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell className="font-medium">INV-02</TableCell>
-                  <TableCell>Pending</TableCell>
-                  <TableCell className="text-right">$120.00</TableCell>
+                  <TableCell className="font-mono text-xs font-medium">INV-02</TableCell>
+                  <TableCell>
+                    <Badge variant="secondary">Pending</Badge>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground text-xs">ACH Transfer</TableCell>
+                  <TableCell className="text-right font-medium tabular-nums">$120.00</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-mono text-xs font-medium">INV-03</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
+                      Paid
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground text-xs">Wire</TableCell>
+                  <TableCell className="text-right font-medium tabular-nums">$640.00</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -385,16 +522,24 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
 
       case "tabs":
         return (
-          <Tabs defaultValue="account" className="w-[400px] mx-auto">
+          <Tabs defaultValue="account" className="w-full max-w-md mx-auto">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="account">Account</TabsTrigger>
               <TabsTrigger value="security">Security</TabsTrigger>
             </TabsList>
-            <TabsContent value="account" className="border border-border p-4 rounded-xl mt-2 bg-card">
-              <p className="text-sm">Manage your profile name and email address.</p>
+            <TabsContent value="account" className="border border-border p-4 rounded-xl mt-2 bg-card space-y-3">
+              <div>
+                <h4 className="text-sm font-semibold">Account Details</h4>
+                <p className="text-xs text-muted-foreground">Update your display name and email.</p>
+              </div>
+              <Input defaultValue="John Doe" className="h-9" />
             </TabsContent>
-            <TabsContent value="security" className="border border-border p-4 rounded-xl mt-2 bg-card">
-              <p className="text-sm">Configure multi-factor auth and active sessions.</p>
+            <TabsContent value="security" className="border border-border p-4 rounded-xl mt-2 bg-card space-y-3">
+              <div>
+                <h4 className="text-sm font-semibold">Password &amp; 2FA</h4>
+                <p className="text-xs text-muted-foreground">Configure multi-factor auth and active sessions.</p>
+              </div>
+              <Input type="password" defaultValue="••••••••••••" className="h-9" />
             </TabsContent>
           </Tabs>
         );
@@ -406,16 +551,20 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
               <DropdownMenuTrigger asChild>
                 <Button variant="outline">Open Menu</Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56 rounded-xl border border-border bg-popover text-popover-foreground shadow-md p-1">
-                <DropdownMenuLabel className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">My Account</DropdownMenuLabel>
-                <DropdownMenuSeparator className="h-px bg-border my-1" />
-                <DropdownMenuItem className="flex items-center gap-2 px-2 py-1.5 text-sm rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer">
+              <DropdownMenuContent className="w-56 rounded-xl p-1 shadow-md">
+                <DropdownMenuLabel className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                  My Account
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="cursor-pointer rounded-lg">
                   <User className="h-4 w-4" />
                   <span>Profile</span>
+                  <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="flex items-center gap-2 px-2 py-1.5 text-sm rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer">
+                <DropdownMenuItem className="cursor-pointer rounded-lg">
                   <Settings className="h-4 w-4" />
                   <span>Settings</span>
+                  <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -424,39 +573,148 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
 
       case "input":
         return (
-          <div className="w-full max-w-sm mx-auto">
-            <Input type="email" placeholder="Email Address" className="rounded-xl border-border" />
-          </div>
+          <Card className="w-full max-w-sm mx-auto">
+            <CardContent className="pt-6 space-y-4">
+              <div className="space-y-1.5">
+                <label htmlFor="preview-email" className="text-xs font-medium text-foreground">
+                  Email Address
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="preview-email"
+                    type="email"
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                    placeholder="name@company.com"
+                    className="pl-9"
+                  />
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  We&apos;ll send component release notes to this address.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="preview-disabled" className="text-xs font-medium text-muted-foreground">
+                  Workspace ID (Read-only)
+                </label>
+                <Input id="preview-disabled" disabled value="ws_gravcn_0192" />
+              </div>
+            </CardContent>
+          </Card>
         );
 
       case "textarea":
         return (
-          <div className="w-full max-w-sm mx-auto">
-            <Textarea placeholder="Type your message here..." className="rounded-xl border-border" />
-          </div>
+          <Card className="w-full max-w-md mx-auto">
+            <CardContent className="pt-6 space-y-3">
+              <div className="flex items-center justify-between">
+                <label htmlFor="preview-textarea" className="text-sm font-medium text-foreground">
+                  Release Notes &amp; Feedback
+                </label>
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {textareaValue.length}/280
+                </span>
+              </div>
+              <Textarea
+                id="preview-textarea"
+                maxLength={280}
+                value={textareaValue}
+                onChange={(e) => {
+                  setTextareaValue(e.target.value);
+                  setTextareaSent(false);
+                }}
+                placeholder="Write a message or describe an issue..."
+                className="min-h-[100px] resize-y"
+              />
+              <div className="flex items-center justify-between pt-1">
+                <p className="text-xs text-muted-foreground">
+                  {textareaSent ? "Feedback recorded!" : "Supports multiline markdown text."}
+                </p>
+                <Button
+                  size="sm"
+                  onClick={() => setTextareaSent(true)}
+                  disabled={!textareaValue.trim()}
+                >
+                  {textareaSent ? "Sent" : "Submit"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         );
 
       case "checkbox":
         return (
-          <div className="flex items-center space-x-2">
-            <Checkbox id="terms" className="rounded-md border-border" />
-            <label
-              htmlFor="terms"
-              className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
-            >
-              Accept terms and conditions
-            </label>
-          </div>
+          <Card className="w-full max-w-sm mx-auto">
+            <CardContent className="pt-6 space-y-4">
+              <div className="flex items-start space-x-3">
+                <Checkbox
+                  id="terms"
+                  checked={termsChecked}
+                  onCheckedChange={(v) => setTermsChecked(v === true)}
+                  className="mt-0.5"
+                />
+                <div className="grid gap-1 leading-none">
+                  <label htmlFor="terms" className="text-sm font-medium cursor-pointer">
+                    Accept terms and conditions
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    You agree to our Terms of Service and Privacy Policy.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start space-x-3">
+                <Checkbox
+                  id="updates"
+                  checked={updatesChecked}
+                  onCheckedChange={(v) => setUpdatesChecked(v === true)}
+                  className="mt-0.5"
+                />
+                <div className="grid gap-1 leading-none">
+                  <label htmlFor="updates" className="text-sm font-medium cursor-pointer">
+                    Subscribe to UI changelog
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    Receive monthly updates on new registry blocks.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         );
 
       case "switch":
         return (
-          <div className="flex items-center space-x-2">
-            <Switch id="airplane-mode" />
-            <label htmlFor="airplane-mode" className="text-sm font-medium cursor-pointer">
-              Airplane Mode
-            </label>
-          </div>
+          <Card className="w-full max-w-sm mx-auto">
+            <CardContent className="pt-6 space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <label htmlFor="airplane-mode" className="text-sm font-medium cursor-pointer block">
+                    Airplane Mode
+                  </label>
+                  <p className="text-xs text-muted-foreground">Disable all wireless connections</p>
+                </div>
+                <Switch
+                  id="airplane-mode"
+                  checked={airplaneMode}
+                  onCheckedChange={setAirplaneMode}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-4 pt-3 border-t border-border">
+                <div>
+                  <label htmlFor="notifications-mode" className="text-sm font-medium cursor-pointer block">
+                    Push Notifications
+                  </label>
+                  <p className="text-xs text-muted-foreground">Instant alerts on workspace events</p>
+                </div>
+                <Switch
+                  id="notifications-mode"
+                  checked={notificationsEnabled}
+                  onCheckedChange={setNotificationsEnabled}
+                />
+              </div>
+            </CardContent>
+          </Card>
         );
 
       case "sheet":
@@ -470,11 +728,18 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
                 <SheetHeader className="space-y-1">
                   <SheetTitle className="text-lg font-bold">Edit profile</SheetTitle>
                   <SheetDescription className="text-sm text-muted-foreground">
-                    Make changes to your profile here. Click save when you're done.
+                    Make changes to your profile here. Click save when you&apos;re done.
                   </SheetDescription>
                 </SheetHeader>
-                <div className="grid gap-4 py-4">
-                  <p className="text-sm text-muted-foreground">Inside sheet content panel.</p>
+                <div className="grid gap-4 py-6">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">Name</label>
+                    <Input defaultValue="John Doe" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">Email</label>
+                    <Input defaultValue="john@gravcn.ui" />
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>
@@ -483,55 +748,119 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
 
       case "tooltip":
         return (
-          <div className="flex justify-center">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="outline">Hover me</Button>
-                </TooltipTrigger>
-                <TooltipContent className="bg-popover text-popover-foreground border border-border px-3 py-1.5 rounded-lg shadow-md text-xs">
-                  <p className="flex items-center gap-1 font-medium"><Sparkles className="h-3 w-3 text-primary animate-pulse" /> Add to library</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
+          <TooltipProvider delayDuration={150}>
+            <div className="flex flex-col items-center gap-4">
+              <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-card p-1.5 shadow-sm">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label="Bold">
+                      <Bold className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="flex items-center gap-2">
+                    <span>Bold</span>
+                    <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                      ⌘B
+                    </kbd>
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label="Italic">
+                      <Italic className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="flex items-center gap-2">
+                    <span>Italic</span>
+                    <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                      ⌘I
+                    </kbd>
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label="Copy link">
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Copy link to clipboard</TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label="Share">
+                      <Share2 className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">Share with workspace</TooltipContent>
+                </Tooltip>
+
+                <div className="mx-1 h-5 w-px bg-border" />
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-lg text-xs">
+                      <Info className="h-3.5 w-3.5 text-primary" />
+                      Hover me
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="flex items-center gap-1.5 font-medium">
+                      <Sparkles className="h-3.5 w-3.5 text-primary" />
+                      Add component to library
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Hover or focus any toolbar button to inspect tooltip placement and shortcuts.
+              </p>
+            </div>
+          </TooltipProvider>
         );
 
       case "skeleton":
         return (
-          <div className="flex items-center space-x-4 w-full max-w-sm mx-auto">
-            <Skeleton className="h-12 w-12 rounded-full bg-muted/60" />
-            <div className="space-y-2 flex-1">
-              <Skeleton className="h-4 w-full bg-muted/60" />
-              <Skeleton className="h-4 w-5/6 bg-muted/60" />
-            </div>
-          </div>
+          <Card className="w-full max-w-sm mx-auto">
+            <CardContent className="pt-6 space-y-4">
+              <div className="flex items-center space-x-4">
+                <Skeleton className="h-12 w-12 rounded-full" />
+                <div className="space-y-2 flex-1">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3.5 w-1/2" />
+                </div>
+              </div>
+              <Skeleton className="h-24 w-full rounded-xl" />
+            </CardContent>
+          </Card>
         );
 
-      case "chart":
+      case "chart": {
         const chartData = [
           { month: "January", desktop: 186, mobile: 80 },
           { month: "February", desktop: 305, mobile: 200 },
           { month: "March", desktop: 237, mobile: 120 },
-          { month: "April", desktop: 73, mobile: 190 },
+          { month: "April", desktop: 143, mobile: 190 },
           { month: "May", desktop: 209, mobile: 130 },
           { month: "June", desktop: 214, mobile: 140 },
         ];
         const chartConfig = {
           desktop: {
             label: "Desktop",
-            color: "var(--primary)",
+            color: "var(--chart-1)",
           },
           mobile: {
             label: "Mobile",
-            color: "var(--muted-foreground)",
+            color: "var(--chart-2)",
           },
         };
         return (
-          <div className="w-full max-w-sm mx-auto">
-            <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+          <div className="w-full max-w-lg mx-auto">
+            <ChartContainer config={chartConfig} className="min-h-[220px] w-full">
               <BarChart accessibilityLayer data={chartData}>
-                <CartesianGrid vertical={false} />
+                <CartesianGrid vertical={false} strokeDasharray="3 3" />
                 <XAxis
                   dataKey="month"
                   tickLine={false}
@@ -547,24 +876,34 @@ export function ComponentPreview({ name, className }: ComponentPreviewProps) {
             </ChartContainer>
           </div>
         );
+      }
 
       default:
         return <div className="text-muted-foreground text-sm">Preview not found for {name}</div>;
     }
   };
 
+  const isTallPreview = name === "app-shell" || name === "data-table";
+
   return (
     <div
       className={cn(
-        "group relative my-4 flex min-h-[350px] w-full items-center justify-center rounded-xl border border-border bg-gradient-to-br from-background/40 to-muted/20 p-10 md:p-12 transition-colors overflow-hidden",
+        "not-prose group relative my-4 flex w-full items-center justify-center rounded-xl border border-border bg-card/40 p-6 md:p-10 transition-colors overflow-hidden",
+        isTallPreview ? "min-h-[420px]" : "min-h-[260px]",
         className
       )}
       style={{
-        backgroundImage: `radial-gradient(ellipse 80% 50% at 50% -20%, rgba(120,119,198,0.08), rgba(255,255,255,0))`,
+        backgroundImage: `radial-gradient(ellipse 80% 50% at 50% -20%, rgba(120,119,198,0.10), transparent)`,
       }}
     >
       {/* Subtle Dot Grid Background */}
-      <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:16px_16px] pointer-events-none opacity-40" />
+      <div
+        className="absolute inset-0 pointer-events-none opacity-[0.07]"
+        style={{
+          backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)",
+          backgroundSize: "16px 16px",
+        }}
+      />
       <div className="relative z-10 flex w-full items-center justify-center">
         {renderPreview()}
       </div>

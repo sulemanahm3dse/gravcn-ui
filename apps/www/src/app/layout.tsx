@@ -10,6 +10,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://gravcn.ui'),
   title: 'GravCN UI',
   description: 'A beautiful, accessible, and customizable UI library.',
   keywords: ['UI library', 'React', 'Next.js', 'Tailwind CSS', 'Components'],
@@ -43,7 +44,7 @@ export const viewport: Viewport = {
 export default function Layout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={poppins.className} suppressHydrationWarning>
-      <body className="flex flex-col min-h-screen">
+      <body className="flex flex-col min-h-screen" suppressHydrationWarning>
         <PWARegistry />
         <RootProvider>{children}</RootProvider>
       </body>

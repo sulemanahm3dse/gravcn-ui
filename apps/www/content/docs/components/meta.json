@@ -2,9 +2,11 @@
   "title": "Components",
   "pages": [
     "index",
+    "---Extensions---",
     "app-shell",
     "data-table",
     "multi-select",
+    "---Primitives---",
     "accordion",
     "alert",
     "alert-dialog",
